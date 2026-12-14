@@ -1,0 +1,36 @@
+<!doctype html><style>*{margin:0}canvas{display:block}</style><canvas width="1280" height="2520"></canvas><script src="art.js"></script>
+<script>
+function person(x,y,n,k){
+ c.save();c.translate(x,y)
+ const coat=['#3d878e','#b65b43','#648353','#745d9f','#4c607e','#5b8db6','#b57e40','#cd8159','#7c6154'][n],hair=['#1a1928','#923841','#a49b89','#332639','#595565','#302436','#292531','#372734','#b5a79c'][n]
+ let dir=(k/3)|0, step=[-1,0,1][k%3]
+ if(dir==2)c.scale(-1,1)
+ let side=dir==1||dir==2
+ rect(-8,-2,17,3,'#030a1777')
+ for(let j of [-1,1]){
+ let u=side?j*step*4:j*3
+ rect(u-2,-12,5,10,'#192239');rect(u-2,-9,3,7,'#303546');rect(u-2,-3+(side?0:j*step),6,3,ink)}
+ c.translate(0,Math.abs(step))
+ rect(-7,-22,14,14,ink);rect(-6,-22,12,13,coat);rect(-6,-20,2,10,'#ffffff42')
+ if(dir!=3){rect(side?4:0,-21,1,11,ink);rect(side?3:-2,-21,4,2,cream)}
+ for(let j of [-1,1]){let u=side?step*j*4:j*7
+ if(side&&j<0)continue
+ rect(u-2,-20,5,10,ink);rect(u-1,-20,3,8,coat);rect(u-1,-13,3,3,'#df996a')}
+ rect(-7,-33,14,11,ink);rect(-5,-35,10,15,ink);rect(-6,-33,12,11,hair)
+ rect(-5,-34,10,3,hair);rect(-4,-34,6,1,'#ffffff44')
+ if(dir!=3){let e=side?0:-5
+ rect(e,-30,side?7:10,7,'#e09b6e');rect(e+1,-30,side?6:8,5,'#fac18a')
+ rect(2+(side?2:0),-28,2,2,ink);if(!side)rect(-4,-28,2,2,ink)
+ if(n===2||n===4||n===8)rect(side?4:-3,-25,6,2,hair)}
+ if(n===0||n===8){rect(-7,-34,14,5,'#253954');rect(-7,-31,side?17:14,2,ink);rect(-4,-34,8,1,'#76acae')}
+ if(n===1)rect(-7,-23,14,3,'#e1a04e')
+ c.restore()
+}
+for(let j=0;j<6;j++)for(let i=0;i<2;i++){c.save();c.translate(640*i,360*j);backdrop(j,i);c.restore()}
+c.save();c.translate(0,2160);skyline(3,false);road();c.restore()
+c.save();c.translate(640,2160)
+bus(90,82)
+for(let n=0;n<9;n++)for(let k=0;k<12;k++) person(310+k*26,39+n*40,n,k)
+tree(68,287,110,true);lamp(174,300);tree(231,293,74)
+c.restore()
+</script>
