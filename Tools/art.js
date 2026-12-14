@@ -80,10 +80,43 @@ const places=['Eski Garaj','Çınaraltı','Taş Köprü','Salı Pazarı','Devlet
 const shops=['GAR KIRAATHANESİ','ÇINAR BÜFE','KÖPRÜ GİŞESİ','SALİH MANAV','NÖBETÇİ ECZANE','ESKİ DEPO']
 function backdrop(n,odd){
  seed=n*19+9;skyline(n,odd);road()
+ if(n===4){
+  rect(286,50,326,112,'#182c3d');rect(294,55,312,109,'#477079')
+  for(let j=0;j<3;j++)for(let i=0;i<14;i++){
+   let x=302+i*21,y=64+j*27
+   rect(x,y,17,21,ink);rect(x+2,y+2,13,16,rnd()<.52?'#aee8d5':'#294659')
+   rect(x+8,y,1,21,metal);rect(x,y+5,16,1,metal)
+  }
+  rect(382,41,162,23,ink);label('DEVLET HASTANESİ',463,54,8,'#bcffef')
+  glow(490,102,112,'#84ffeb3a')
+ }
+ if(n===3){
+  rect(542,50,17,57,ink);rect(544,52,13,54,'#ba6542')
+  for(let j=0;j<6;j++)rect(544,55+j*7,13,2,'#713c35')
+  rect(540,49,21,5,ink)
+  for(let j=0;j<6;j++)rect(547+j*4,43-j*5,10+j*6,8,'#dab9ad33')
+ }
  if(n===2||n===5){for(let i=0;i<10;i++){rect(421+i*24,138,6,31,ink);rect(418+i*24,141,28,3,'#637384')}}
  else shop(463,['EMANET','SAATÇİ','', 'FIRIN','ACİL',''][n],n)
  tree(21,172,82);shop(51,shops[n],n);tree(246,166,n===1?92:65);tree(606,179,83)
- shelter(278,173,places[n].toLocaleUpperCase('tr'))
+ shelter(278,173,n===3?'':places[n].toLocaleUpperCase('tr'))
+ if(n===3){
+  rect(285,101,98,17,'#232e3a');rect(292,108,3,3,cream);rect(373,108,3,3,cream)
+  rect(311,170,5,3,cream);rect(351,170,5,3,cream)
+  for(let i=0;i<12;i++){
+   let x=44+i*14,y=122+Math.sin(i*.59)*4
+   rect(x,109,14,15,i%2?'#b73d3d':'#fff0c2')
+   rect(x,124,14,4,i%2?'#812a32':'#e2b87c')
+   rect(x+6,128,1,9,ink);dot(x+6,y+14,2,'#fff4ad')
+   glow(x+6,y+14,13,'#ffb7338a')
+  }
+  for(let k=0;k<4;k++){
+   let x=48+k*35
+   rect(x,149,34,24,'#56303a')
+   for(let a=0;a<14;a++)dot(x+4+rnd()*24,146+rnd()*9,3,k%2?'#f6952b':'#da5331')
+   rect(x+1,156,32,6,'#c57b4e');rect(x+1,164,32,6,'#ac6540')
+  }
+ }
  lamp(184,181);lamp(435,178)
  for(let x of [35,400,560]){
  rect(x,151,3,24,ink);rect(x-6,138,17,16,ink);rect(x-4,140,13,12,'#30777a');label('07',x+2,149,8)}

@@ -28,7 +28,7 @@ public partial class Shift {
         }
         int signX=402+(int)((152-dist)*12);
         Box(signX,281,7,140,dark);Box(signX-109,250,225,56,gold);
-        Text(Story.Stops[(stop+1)%3],signX-108,250,222,56,23,dark,true);
+        Text(Story.Stops[nextStop],signX-108,250,222,56,23,dark,true);
         Box(signX-120,584,307,8,gold);
         Bus(402,531+(int)(steer*2)+(int)(Math.Sin(t*17)*1.7));
         Rain();
@@ -48,7 +48,7 @@ public partial class Shift {
             }}
         }
         Box(892,274,100,77,dark);Box(898,280,88,65,0x628091ff);
-        for(int i=0;i<4;i++)if((taken&(1<<i))!=0)Man(i+1,341+i*178,347);
+        for(int i=0,seat=0;i<Story.Names.Length;i++)if((taken&(1<<i))!=0)Man(i+1,341+seat++*178,347);
         Man(0,(int)x*2,446);
         Text("ARKA SIRA",256,158,260,47,20,gray);Text("İÇ AYNA",875,158,200,47,20,gray);
     }
@@ -57,7 +57,7 @@ public partial class Shift {
         for(int j=choice;j<riders.Length;j++)Man(riders[j]+1,xs[3+j]*2,ys[3+j]*2);
         if(y<235&&!inside)Man(0,(int)x*2,(int)y*2);
         Bus(644,526);
-        for(int j=0;j<4;j++)if((taken&(1<<j))!=0){Box(514+j*48,426,13,14,dark);Box(510+j*48,440,21,11,dark);}
+        for(int j=0,seat=0;j<Story.Names.Length;j++)if((taken&(1<<j))!=0){Box(514+seat*48,426,13,14,dark);Box(510+seat++*48,440,21,11,dark);}
         if(y>=235&&!inside)Man(0,(int)x*2,(int)y*2);
         Img(640,2290,134,180,-246,230,4);Img(640,2290,134,180,1052,230,4);
         Rain();
@@ -70,12 +70,16 @@ public partial class Shift {
         Box(xx-w/2,yy-34,w,34,dark);Text(sites[id],xx-w/2,yy-34,w,34,20,gold,true);
         for(int i=0;i<10;i++)Box(xx-10+i,yy+3+i,21-i*2,1,gold);
     }
-    int Top {get{return cover?441:525-options.Length*51;}}
+    bool TitleScreen {get{return cover&&heading=="";}}
+    int RowHeight {get{return TitleScreen?56:51;}}
+    int Top {get{return TitleScreen?431:525-options.Length*RowHeight;}}
     public void Click(int mx,int my,bool press){
         if(!panel)return;
-        int left=cover&&heading==""?99:250;
-        if(mx<left||mx>left+(cover&&heading==""?369:780)||my<Top)return;
-        int n=(my-Top)/(cover?61:51);
+        if(puzzle!=0){PuzzleClick(mx,my,press);return;}
+        int left=TitleScreen?99:250;
+        if(mx<left||mx>left+(TitleScreen?369:780)||my<Top)return;
+        int n=(my-Top)/RowHeight;
+        if((my-Top)%RowHeight>=RowHeight-6)return;
         if(n>=options.Length)return;
         selected=n;if(press)Pick(n);
     }
@@ -83,25 +87,27 @@ public partial class Shift {
         if(cover){
             Img(0,0,640,360,0,0);
             Bus(907,559,4);Rain();
-            for(int j=0;j<120;j++){uint alpha=(uint)Math.Max(0,251-j*j/42);Box(j*7,0,7,720,0x07132100|alpha);}
+            for(int j=0;j<36;j++)Box(0,0,260+j*16,720,0x07132110);
             Text("H A T   0 7      /      O S M A N İ Y E",100,85,640,50,21,gold);
             Text("SON",87,127,570,130,119,white);Text("MİNİBÜS",88,236,675,139,111,gold);
             Text("Saat yine 20.12. Bu sefer kimi alacaksın?",100,376,555,44,24,white);
-            Text("İKİ GECE     /     OYNANABİLİR ÖNİZLEME",95,659,720,34,17,gray);
+            Text("BEŞ GECE     /     HAT 07",95,659,720,34,17,gray);
         }else{
             if(driving)Road();else World();
             Box(31,28,605,94,0x091423f2);Box(31,28,5,94,gold);
-            Text("0"+(night+1)+"   /   "+(odd?"İKİNCİ TUR":"İLK TUR")+"      ·      "+Story.Stops[stop]+"      ·      20."+(12+12*stop),57,36,566,35,20,gold);
+            Text("0"+(night+1)+"   /   "+(odd?"İKİNCİ TUR":"İLK TUR")+"      ·      "+Story.Stops[stop]+"      ·      "+Line.Time(scene),57,36,566,35,20,gold);
             Text(TaskText(),57,70,566,41,25,white);
-            Box(848,28,401,55,0x091423ed);Text("N   Defter      R   Radyo      Esc   Mola",852,28,393,55,20,white,true);
+            Box(848,28,401,55,0x091423ed);Text("M  Hat    N  Defter    R  Radyo    Esc",852,28,393,55,20,white,true);
             if(!driving){
                 Box(220,643,840,54,0x091423f5);
                 Text(inside?"A  D    Koridorda yürü       E    İncele       F    İn":"WASD    Yürü        E    Etkileşim        F    Minibüse bin",225,643,830,54,22,white,true);
             }
+            if(rehearsal)Text("GECE SEÇİMİ   /   KAYIT KAPALI",848,86,401,34,16,gold,true);
             if(timer>0){Box(196,134,888,49,dark);Text(message,196,134,888,49,22,gold,true);}
         }
         if(!panel)return;
-        bool menu=cover&&heading=="";
+        if(puzzle!=0){DrawPuzzle();return;}
+        bool menu=TitleScreen;
         if(!menu){
             Box(0,0,1280,720,0x040d1aa9);Box(211,69,858,560,0x557886ff);Box(214,72,852,554,dark);
             Box(248,108,48,5,gold);
@@ -110,7 +116,7 @@ public partial class Shift {
             Text("↑ ↓   Seç     /     Enter   Onayla",250,551,775,42,18,gray);
         }
         for(int j=0;j<options.Length;j++){
-            int xx=menu?99:250,yy=Top+(cover?61:51)*j,w=menu?369:780,h=menu?52:45;
+            int xx=menu?99:250,yy=Top+RowHeight*j,w=menu?369:780,h=RowHeight-6;
             bool a=j==selected;Box(xx,yy,w,h,a?gold:blue);
             Text((j+1)+"     "+options[j],xx+19,yy,w-25,h,22,a?dark:white);
         }

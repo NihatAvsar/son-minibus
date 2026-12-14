@@ -11,9 +11,9 @@ public class Clue {
     }
 }
 public static class Story {
-    public static string[] Stops={"Eski Garaj","Çınaraltı","Taş Köprü"};
-    public static string[] Names={"Nermin","Emin","Selma","Cemil"};
-    public static int[][] Riders={new[]{0},new[]{1,2},new[]{3}};
+    public static string[] Stops={"Eski Garaj","Çınaraltı","Taş Köprü","Salı Pazarı","Devlet Hastanesi"};
+    public static string[] Names={"Nermin","Emin","Selma","Cemil","Mahir","Derya"};
+    public static int[][] Riders={new[]{0},new[]{1,2},new[]{3},new[]{4},new[]{5}};
     public static string[][] Quotes={
         new[]{"Bir açık çay kaldı. Eve kadar dökmeden götürebilirsem iyi.","Portakalları koltuğa koyma. Dizimde taşırım.","Saatim babamdan kaldı. Tamire götürdüm ama içeri giremedim.","Biletin yarısı bende kalsın. Ya geri dönmek istersem?"},
         new[]{"Sür şoför. Şu kasisi ikimiz de biliyoruz.","İki tane kaldı. İstersen büfeciye sor.","Sen gelmeden önce de bu saati sordun. Üstelik aynı cümleyle.","Biletimi ona verme. Ben buradayım."},

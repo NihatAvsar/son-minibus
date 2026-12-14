@@ -2,7 +2,7 @@
 
 Saat 20.12. Osmaniye’den esinlenen bir ilçede son minibüsü sürüyorsun. Garaja döndüğünde saat yine 20.12’yi gösteriyor. Aynı yolcular kapıda bekliyor. Bu kez kimi alacaksın?
 
-**Son Minibüs**, Unity 6 ve C# ile geliştirilen Türkçe bir psikolojik gerilim oyunu. İki gecelik prototipte durakları araştır, ilk turda gördüklerini defterine kaydet ve ikinci turda yolcuların anlattıklarını bu kayıtlarla karşılaştır.
+**Son Minibüs**, Unity 6 ve C# ile geliştirilen Türkçe bir psikolojik gerilim oyunu. Beş gecelik prototipte durakları araştır, ilk turda gördüklerini defterine kaydet ve ikinci turda yolcuların anlattıklarını bu kayıtlarla karşılaştır.
 
 ![Son Minibüs’te yağmurlu bir akşam, Eski Garaj ve Hat 07](Son-Minibus-Garaj.png)
 
@@ -23,21 +23,33 @@ Sarı işareti izle. Minibüsün solundan dolaşıp büfeye git. E ile anahtarı
 | E | Etkileş, işlemler bitince araç yanından yola çık |
 | F | Araca bin veya in |
 | W, D, S veya boşluk | Gaz ver, sağa yanaş, fren yap |
-| N, R, Esc | Defter, radyo, mola ve ayarlar |
+| M, N, R, Esc | Güzergâh, defter, radyo, mola ve ayarlar |
 | Fare, sayı tuşları veya oklar ve Enter | Menü ve diyalog seçimi |
 
 Sürüşte alttaki beyaz çizgi sarı bölgeye girerken sağa yanaş ve hızını 6 km/sa altına düşür. Erken durursan tekrar gaz ver. Esc menüsünde otomatik yanaşma açılabilir. Durak kaçarsa dönüş cebi devreye girer.
 
-Her gözlem ve karardan sonra otomatik kayıt alınır. Sürüş sırasında çıkarsan son durağın başından devam edersin. Yeni oyun mevcut kayıt üzerine yazmadan önce onay ister. Sonuç ekranından ikinci geceyi ilk gecenin kararlarını koruyarak tekrarlayabilirsin.
+Ana hikâyede gözlemler ve yolcu kararları otomatik kaydedilir. Sürüş sırasında çıkarsan son durağa dönersin. Yeni oyun mevcut kaydın üzerine yazmadan önce onay ister. Sonuç ekranından beşinci geceyi önceki kararları koruyarak tekrarlayabilirsin.
+
+**Gece seç** menüsü seçtiğin geceden itibaren kayıt yapmadan oynamanı sağlar. İki gecelik sürümdeki kaydını kullanmak için **Kaldığın yerden** seçeneğini kullan.
+
+| Gece | Oynanış |
+|---|---|
+| Açık Çay | Yolcuların alışkanlıklarını öğren ve ikinci turdaki değişimleri araştır. |
+| Yarım Bilet | Taş Köprü’deki gişede biletlerle yansımaları karşılaştır. |
+| Tabelası Sökülen Durak | Mahir’in fotoğrafını birleştir ve Salı Pazarı’ndaki durağın yerini bul. |
+| Arka Sıra | Koltukları dinle. Ses kapalıysa çubukları karşılaştır. |
+| Son Vardiya | İki turda da kavşakta yol seç, hastane ve pazar kayıtlarını sırala. |
+
+Bulmacalarda A ve D ile gez, E ile seç. Fareyle ya da sayı tuşlarıyla da seçim yapabilirsin. İki parçayı art arda seçmek yerlerini değiştirir.
 
 ## Kapsam ve doğrulama
 
-Üç durak, dört yolcu, iki gece, dört tur, 50 gözlem, sekiz yolcu kararı ve üç sonuç var. Planlanan 3–10. geceler, tüm kasabada serbest dolaşım, dallanan güzergâhlar ve dördüncü son bu sürümde yok. İlk iki gecenin gerçek oyuncu süresi ölçülmedi.
+Beş durak, altı yolcu, on tur, 118 gözlem ve üç sonuç var. Planlanan 6–10. geceler ve dördüncü son bu sürümde yok. Gerçek oyuncu süresi henüz ölçülmedi.
 
-- Assets/Scripts/Story.cs gözlemleri ve konuşmaları içerir.
+- Assets/Scripts/Story.cs ve Line.cs gözlemleri, konuşmaları ve durak sırasını içerir. Evidence.cs dört görsel bulmacayı yönetir.
 - Shift.cs ilerleme, sürüş, defter ve kayıt durumunu yönetir. Paint.cs katmanlı piksel sahnesini çizer. NightBus.cs Unity giriş, ses, görüntü ve kayıt bağlantısıdır.
 - Assets/Resources/Atlas.bytes özgün piksel görsellerini taşıyan PNG dosyasıdır. Node 24 ile proje kökünde `node Tools/atlas.js` çalıştırılarak yeniden üretilir. Oyunu açmak için Node gerekmez.
-- Tools/RouteTests.cs oyun mantığını 256 karar dizisiyle denetler. Testler PowerShell 7 üzerinden proje kökünde `./Tools/Test.ps1` ile çalıştırılabilir.
+- Tools/RouteTests.cs beş gece boyunca 256 örnek akışı, dört yol kombinasyonunu, bulmacaları ve kayıt uyumluluğunu denetler. Testler PowerShell 7 üzerinden proje kökünde `./Tools/Test.ps1` ile çalıştırılabilir.
 - Tools/Preview.cs bağımsız bir Windows çizim denemesidir. Unity projesi bunu kullanmaz. Önizleme görselleri ortak oyun kodunun test çıktısıdır.
 
 Unity 6000.4.9f1 içinde Gece sahnesinin yüklenmesi, Play modunda ana menü, ilk diyalog ve garajın açılması doğrulandı. 256 karar dizisinin mantık testleri geçti. Windows oyuncu derlemesi henüz doğrulanmadı.

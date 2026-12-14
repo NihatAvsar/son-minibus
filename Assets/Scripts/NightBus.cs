@@ -30,8 +30,8 @@ public sealed class NightBus : MonoBehaviour,IStage {
     static int Axis(KeyCode n,KeyCode m,KeyCode p,KeyCode q){
         return ((Input.GetKey(p)||Input.GetKey(q))?1:0)-((Input.GetKey(n)||Input.GetKey(m))?1:0);
     }
-    readonly KeyCode[] keys={KeyCode.Escape,KeyCode.E,KeyCode.F,KeyCode.R,KeyCode.N,KeyCode.W,KeyCode.S,KeyCode.UpArrow,KeyCode.DownArrow,KeyCode.Space,KeyCode.Return,KeyCode.Alpha1,KeyCode.Alpha2,KeyCode.Alpha3,KeyCode.Alpha4,KeyCode.Alpha5};
-    readonly string[] names={"escape","e","f","r","n","w","s","up","down","space","return","1","2","3","4","5"};
+    readonly KeyCode[] keys={KeyCode.Escape,KeyCode.E,KeyCode.F,KeyCode.R,KeyCode.N,KeyCode.W,KeyCode.S,KeyCode.UpArrow,KeyCode.DownArrow,KeyCode.Space,KeyCode.Return,KeyCode.Alpha1,KeyCode.Alpha2,KeyCode.Alpha3,KeyCode.Alpha4,KeyCode.Alpha5,KeyCode.LeftArrow,KeyCode.RightArrow,KeyCode.A,KeyCode.D,KeyCode.M};
+    readonly string[] names={"escape","e","f","r","n","w","s","up","down","space","return","1","2","3","4","5","left","right","a","d","m"};
     void Update(){
         for(int k=0;k<keys.Length;k++)if(Input.GetKeyDown(keys[k])){shift.Key(names[k]);break;}
         float s=Mathf.Min(Screen.width/1280f,Screen.height/720f);
