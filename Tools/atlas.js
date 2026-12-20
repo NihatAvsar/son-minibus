@@ -1,4 +1,9 @@
 // Run from the project root with Node 24+. Deterministic pixel renderer.
+const args = process.argv.slice(2)
+if (args.length > 1 || (args.length === 1 && args[0] !== '--check')) {
+  console.error('Usage: node Tools/atlas.js [--check]')
+  process.exit(2)
+}
 const fs=require("fs"),z=require("zlib"),W=1280,H=2520,buf=Buffer.alloc((W*4+1)*H)
 let X=0,Y=0,S=1,stack=[],style,arc,cache={}
 function color(s){if(typeof s!='string')return s;if(s==='transparent')return null;if(cache[s])return cache[s]
@@ -22,7 +27,54 @@ const document={querySelector:()=>surface}
 eval(fs.readFileSync('Tools/art.js','utf8')+'\n'+fs.readFileSync('Tools/render.html','utf8').split('<script>')[1].split('</script>')[0])
 function be(v){let a=Buffer.alloc(4);a.writeUInt32BE(v);return a}
 function chunk(n,d){let a=Buffer.concat([Buffer.from(n),d]);return Buffer.concat([be(d.length),a,be(z.crc32(a))])}
-fs.writeFileSync('Assets/Resources/Atlas.bytes',Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',Buffer.concat([be(W),be(H),Buffer.from([8,6,0,0,0])])),chunk('IDAT',z.deflateSync(buf)),chunk('IEND',Buffer.alloc(0))]))
+const atlas = 'Assets/Resources/Atlas.bytes'
+const signature = Buffer.from('89504e470d0a1a0a', 'hex')
+const header = Buffer.concat([be(W), be(H), Buffer.from([8, 6, 0, 0, 0])])
 
+// Compare decoded scanlines rather than compressed bytes; zlib versions can
+// emit different streams for identical pixels.
+function readScanlines(png) {
+  if (!png.subarray(0, 8).equals(signature)) throw new Error('invalid PNG signature')
+  let offset = 8
+  const pieces = []
+  let sawHeader = false
+  while (offset + 12 <= png.length) {
+    const size = png.readUInt32BE(offset)
+    const end = offset + 8 + size
+    if (end + 4 > png.length) throw new Error('truncated PNG chunk')
+    const name = png.toString('ascii', offset + 4, offset + 8)
+    const data = png.subarray(offset + 8, end)
+    if (z.crc32(png.subarray(offset + 4, end)) !== png.readUInt32BE(end)) {
+      throw new Error(`invalid ${name} checksum`)
+    }
+    if (!sawHeader) {
+      if (name !== 'IHDR' || !data.equals(header)) throw new Error('unexpected atlas format or dimensions')
+      sawHeader = true
+    } else if (name === 'IDAT') {
+      pieces.push(data)
+    } else if (name === 'IEND' && size === 0 && pieces.length && end + 4 === png.length) {
+      return z.inflateSync(Buffer.concat(pieces), { maxOutputLength: buf.length })
+    } else {
+      throw new Error(`unexpected ${name} chunk`)
+    }
+    offset = end + 4
+  }
+  throw new Error('missing IEND chunk')
+}
 
-
+if (args[0] === '--check') {
+  try {
+    if (!readScanlines(fs.readFileSync(atlas)).equals(buf)) {
+      throw new Error('rendered pixels differ from the committed atlas')
+    }
+    console.log(`Atlas OK: ${W}x${H}, matches the renderer.`)
+  } catch (error) {
+    console.error(`Atlas check failed: ${error.message}. Regenerate with: node Tools/atlas.js`)
+    process.exitCode = 1
+  }
+} else {
+  fs.writeFileSync(atlas, Buffer.concat([
+    signature, chunk('IHDR', header), chunk('IDAT', z.deflateSync(buf)),
+    chunk('IEND', Buffer.alloc(0))
+  ]))
+}

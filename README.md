@@ -48,7 +48,7 @@ Beş durak, altı yolcu, on tur, 118 gözlem ve üç sonuç var. Planlanan 6–1
 
 - Assets/Scripts/Story.cs ve Line.cs gözlemleri, konuşmaları ve durak sırasını içerir. Evidence.cs dört görsel bulmacayı yönetir.
 - Shift.cs ilerleme, sürüş, defter ve kayıt durumunu yönetir. Paint.cs katmanlı piksel sahnesini çizer. NightBus.cs Unity giriş, ses, görüntü ve kayıt bağlantısıdır.
-- Assets/Resources/Atlas.bytes özgün piksel görsellerini taşıyan PNG dosyasıdır. Node 24 ile proje kökünde `node Tools/atlas.js` çalıştırılarak yeniden üretilir. Oyunu açmak için Node gerekmez.
+- Assets/Resources/Atlas.bytes özgün piksel görsellerini taşıyan PNG dosyasıdır. Node 24 ile proje kökünde `node Tools/atlas.js` çalıştırılarak yeniden üretilir. Oyunu açmak için Node gerekmez. Görselleri değiştirdikten sonra `node Tools/atlas.js --check` ile depodaki atlasın çizim kaynaklarıyla eşleştiğini dosyaya yazmadan doğrulayabilirsin.
 - Tools/RouteTests.cs beş gece boyunca 256 örnek akışı, dört yol kombinasyonunu, bulmacaları ve kayıt uyumluluğunu denetler. Testler PowerShell 7 üzerinden proje kökünde `./Tools/Test.ps1` ile çalıştırılabilir.
 - Tools/Preview.cs bağımsız bir Windows çizim denemesidir. Unity projesi bunu kullanmaz. Önizleme görselleri ortak oyun kodunun test çıktısıdır.
 
