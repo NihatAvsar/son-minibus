@@ -44,6 +44,8 @@ Bulmacalarda A ve D ile gez, E ile seç. Fareyle ya da sayı tuşlarıyla da se�
 
 ## Kapsam ve doğrulama
 
+Unity’yi açmadan önce Node 24 ile `node Tools/check-project.js` çalıştırabilirsin. Komut Gece sahnesinin derleme ayarlarında etkin olduğunu, NightBus bağlantısını ve temel proje dosyalarını kontrol eder; hiçbir dosyayı değiştirmez. Kontrol aracının testleri: `node --test Tools/check-project.test.js`. Bu, Unity derlemesinin veya oyun testinin yerine geçmez.
+
 Beş durak, altı yolcu, on tur, 118 gözlem ve üç sonuç var. Planlanan 6–10. geceler ve dördüncü son bu sürümde yok. Gerçek oyuncu süresi henüz ölçülmedi.
 
 - Assets/Scripts/Story.cs ve Line.cs gözlemleri, konuşmaları ve durak sırasını içerir. Evidence.cs dört görsel bulmacayı yönetir.
