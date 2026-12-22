@@ -11,8 +11,9 @@ public class RouteTests : IStage {
     public string Read(){return saved;}
     public void Save(string data){saved=data;}
     public void Snap(string name){game.Draw();}
-    public void Run(){game=new Shift(this);Verify();}
-    void Verify(){
+    public void Run(){File.WriteAllText("Work/tests.txt",RunToSummary());}
+    public string RunToSummary(){game=new Shift(this);return Verify();}
+    string Verify(){
         Snap("menu");game.Key("return");game.Key("return");Snap("garage");
         game.Key("f");Snap("inside");game.Key("f");
         saved="11|5|1|0|0|0";
@@ -94,7 +95,7 @@ public class RouteTests : IStage {
             if(game.scene!=26||game.finished||game.wrong!=(expectedWrong&1048575)||game.missed!=(expectedMissed&1048575))throw new Exception("retry");
         }
         int count=0;for(int v=0;v<Line.Count;v++)count+=Line.File(v,0).Length;
-        File.WriteAllText("Work/tests.txt","PASS: 256 runs x "+Line.Count+" visits, "+count+" clues, 4 junction combinations, 4 puzzles, legacy save, resume, rehearsal and retry.");
+        return "PASS: 256 runs x "+Line.Count+" visits, "+count+" clues, 4 junction combinations, 4 puzzles, legacy save, resume, rehearsal and retry.";
     }
     void Reach(int id){
         int[] a={120,334,505,227,421,196,456,333},b={176,177,176,195,199,223,223,269};

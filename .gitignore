@@ -8,6 +8,9 @@
 *.exe
 *.zip
 *.csproj
+!/Tools/RouteTests/RouteTests.csproj
+/Tools/RouteTests/bin/
+/Tools/RouteTests/obj/
 *.sln
 .vs/
 /Son-Minibus-Plan.md
