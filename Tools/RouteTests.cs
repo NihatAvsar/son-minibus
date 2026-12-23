@@ -1,9 +1,12 @@
 using System;
 using System.IO;
 using Hat07;
-public class RouteTests : IStage {
+public class RouteTests : IStage,ISettingsStage {
     Shift game;
     string saved="";
+    int settingsFlags=1,settingsWrites;
+    public int ReadSettings(){return settingsFlags;}
+    public void SaveSettings(int flags){settingsFlags=flags;settingsWrites++;}
     public void Sprite(int u,int v,int w,int h,int x,int y,int width,int height){}
     public void Fill(int x,int y,int w,int h,uint rgba){}
     public void Write(string v,int x,int y,int w,int h,int px,uint col,bool center){}
@@ -12,7 +15,33 @@ public class RouteTests : IStage {
     public void Save(string data){saved=data;}
     public void Snap(string name){game.Draw();}
     public void Run(){File.WriteAllText("Work/tests.txt",RunToSummary());}
-    public string RunToSummary(){game=new Shift(this);return Verify();}
+    public string RunToSummary(){VerifySettings();game=new Shift(this);return Verify();}
+    void VerifySettings(){
+        saved="11|5|1|0|0|0";
+        string checkpoint=saved;
+        game=new Shift(this);
+        if(!game.sound||game.assist||game.still||settingsWrites!=0)throw new Exception("settings defaults");
+        game.Pick(0);game.Key("escape");
+        game.Pick(1);game.Pick(2);game.Pick(3);
+        if(settingsFlags!=6||settingsWrites!=3||saved!=checkpoint)throw new Exception("settings save isolation");
+        game=new Shift(this);
+        if(game.sound||!game.assist||!game.still||settingsWrites!=3)throw new Exception("settings restart");
+        game.Pick(0);game.Key("escape");game.Pick(0);
+        if(settingsWrites!=3||saved!=checkpoint)throw new Exception("resume/settings isolation");
+        game.Menu();game.Pick(2);game.Pick(2);game.Pick(0);game.Key("escape");
+        game.Pick(1);game.Pick(2);game.Pick(3);
+        if(settingsFlags!=1||settingsWrites!=6||saved!=checkpoint)throw new Exception("rehearsal settings");
+        for(int flags=0;flags<8;flags++){
+            settingsFlags=flags;game=new Shift(this);
+            if(game.sound!=((flags&1)!=0)||game.assist!=((flags&2)!=0)||game.still!=((flags&4)!=0))
+                throw new Exception("settings combination "+flags);
+        }
+        foreach(int invalid in new[]{-1,8,int.MaxValue}){
+            settingsFlags=invalid;game=new Shift(this);
+            if(!game.sound||game.assist||game.still)throw new Exception("invalid settings");
+        }
+        settingsFlags=1;settingsWrites=0;saved="";
+    }
     string Verify(){
         Snap("menu");game.Key("return");game.Key("return");Snap("garage");
         game.Key("f");Snap("inside");game.Key("f");
@@ -95,7 +124,7 @@ public class RouteTests : IStage {
             if(game.scene!=26||game.finished||game.wrong!=(expectedWrong&1048575)||game.missed!=(expectedMissed&1048575))throw new Exception("retry");
         }
         int count=0;for(int v=0;v<Line.Count;v++)count+=Line.File(v,0).Length;
-        return "PASS: 256 runs x "+Line.Count+" visits, "+count+" clues, 4 junction combinations, 4 puzzles, legacy save, resume, rehearsal and retry.";
+        return "PASS: 256 runs x "+Line.Count+" visits, "+count+" clues, 4 junction combinations, 4 puzzles, legacy save, resume, rehearsal, retry and persistent settings.";
     }
     void Reach(int id){
         int[] a={120,334,505,227,421,196,456,333},b={176,177,176,195,199,223,223,269};

@@ -11,6 +11,11 @@ public interface IStage {
     void Save(string data);
     void Sound(int id);
 }
+// Optional: preferences are independent of story checkpoints and rehearsal.
+public interface ISettingsStage {
+    int ReadSettings();
+    void SaveSettings(int flags);
+}
 public partial class Shift {
     readonly IStage io;
     public int scene,step,choice,taken,wrong,missed;
@@ -39,7 +44,21 @@ public partial class Shift {
     public string[] options;
     Action<int> confirm;
     Action cancel;
-    public Shift(IStage output) {io=output;Menu();}
+    public Shift(IStage output) {
+        io=output;
+        if(io is ISettingsStage settings){
+            int flags=settings.ReadSettings();
+            if(flags>=0&&flags<=7){
+                sound=(flags&1)!=0;
+                assist=(flags&2)!=0;
+                still=(flags&4)!=0;
+            }
+        }
+        Menu();
+    }
+    void PersistSettings(){
+        if(io is ISettingsStage settings)settings.SaveSettings((sound?1:0)|(assist?2:0)|(still?4:0));
+    }
     public void Menu(){
         cover=true;driving=false;inside=false;finished=false;rehearsal=false;puzzle=0;
         bool save=!String.IsNullOrEmpty(io.Read());
@@ -104,7 +123,7 @@ public partial class Shift {
     void Pause(){
         Ask("Mola    /    Hat 07",(rehearsal?"Gece seçimi açık. Ana kayıt değişmez.":"İlerleme her ipucunda kaydedilir.")+"\n\nN   Defter       R   Radyo       F   Minibüs       E   İncele",new[]{"Devam et","Ses   "+(sound?"Açık":"Kapalı"),"Otomatik yanaşma   "+(assist?"Açık":"Kapalı"),"Yağmur hareketi   "+(still?"Kapalı":"Açık"),"Ana menü"},i=>{
             if(i==0)return;if(i==4){Menu();return;}
-            if(i==1)sound=!sound;if(i==2)assist=!assist;if(i==3)still=!still;Pause();
+            if(i==1)sound=!sound;if(i==2)assist=!assist;if(i==3)still=!still;PersistSettings();Pause();
         },()=>{});
     }
     public void Key(string k){

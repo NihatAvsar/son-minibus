@@ -2,7 +2,7 @@ using UnityEngine;
 using Hat07;
 using System;
 
-public sealed class NightBus : MonoBehaviour,IStage {
+public sealed class NightBus : MonoBehaviour,IStage,ISettingsStage {
     Texture2D atlas;
     Shift shift;
     GUIStyle text;
@@ -66,5 +66,7 @@ public sealed class NightBus : MonoBehaviour,IStage {
     }
     public string Read(){return PlayerPrefs.GetString("hat07-v1","");}
     public void Save(string data){PlayerPrefs.SetString("hat07-v1",data);PlayerPrefs.Save();}
+    public int ReadSettings(){return PlayerPrefs.GetInt("hat07-settings-v1",1);}
+    public void SaveSettings(int flags){PlayerPrefs.SetInt("hat07-settings-v1",flags);PlayerPrefs.Save();}
     public void Sound(int id){speaker.PlayOneShot(sounds[id]);}
 }
