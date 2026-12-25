@@ -4,15 +4,17 @@ using Hat07;
 public class RouteTests : IStage,ISettingsStage {
     Shift game;
     string saved="";
+    int saveWrites;
+    string endingTitle;
     int settingsFlags=1,settingsWrites;
     public int ReadSettings(){return settingsFlags;}
     public void SaveSettings(int flags){settingsFlags=flags;settingsWrites++;}
     public void Sprite(int u,int v,int w,int h,int x,int y,int width,int height){}
     public void Fill(int x,int y,int w,int h,uint rgba){}
-    public void Write(string v,int x,int y,int w,int h,int px,uint col,bool center){}
+    public void Write(string v,int x,int y,int w,int h,int px,uint col,bool center){if(x==248&&y==126)endingTitle=v;}
     public void Sound(int id){}
     public string Read(){return saved;}
-    public void Save(string data){saved=data;}
+    public void Save(string data){saved=data;saveWrites++;}
     public void Snap(string name){game.Draw();}
     public void Run(){File.WriteAllText("Work/tests.txt",RunToSummary());}
     public string RunToSummary(){VerifySettings();game=new Shift(this);return Verify();}
@@ -53,11 +55,19 @@ public class RouteTests : IStage,ISettingsStage {
         if(game.scene!=12)throw new Exception("chapter select");
         Reach(0);game.Key("e");game.Pick(0);
         if(saved!=previous||game.step!=1)throw new Exception("practice overwrote save");
-        for(int mask=0;mask<256;mask++){
-            game.Start();game.Pick(0);game.assist=true;
+        VerifyInvalidCompletion();
+        int endings=0;
+        for(int mask=0;mask<=256;mask++){
+            bool practice=mask==256;
+            string mainSave=saved;
+            int mainWrites=saveWrites;
+            if(practice){game.Menu();game.Pick(2);game.Pick(4);}
+            else game.Start();
+            game.Pick(0);game.assist=true;
             int routes=mask%4;
             int expectedWrong=0,expectedMissed=0;
-            for(int n=0;n<Line.Count;n++){
+            string finalStopSave=null;
+            for(int n=practice?Line.Starts[4]:0;n<Line.Count;n++){
                 if(game.panel)game.Pick(0);
                 if(game.scene!=n||game.stop!=Line.Stop(n,routes))throw new Exception("scene "+n);
                 if(mask==0){
@@ -102,11 +112,12 @@ public class RouteTests : IStage,ISettingsStage {
                     }
                     game.Pick(game.odd&&skip?1:0);
                 }
-                if(n==4||n==28||n==33){
+                if(!practice&&(n==4||n==28||n==33)){
                     var resume=new Shift(this);resume.Pick(0);
                     if(resume.scene!=n||resume.choice!=game.choice||resume.stop!=game.stop)throw new Exception("resume");
                     game=resume;game.assist=true;
                 }
+                if(n==Line.Count-1)finalStopSave=saved;
                 Reach(7);game.Key("e");
                 if(!game.driving)throw new Exception("boarding "+n);
                 for(int j=0;j<500&&game.driving;j++){
@@ -118,13 +129,67 @@ public class RouteTests : IStage,ISettingsStage {
                 }
             }
             if(!game.finished||game.wrong!=expectedWrong||game.missed!=expectedMissed)throw new Exception("ending "+mask);
+            string expectedEnding=expectedWrong!=0?"Sefer Bitmedi":expectedMissed!=0?"Boş Koltuk":"Sabah Oldu";
+            game.Draw();
+            if(endingTitle!=expectedEnding)throw new Exception("ending title "+mask);
+            if(practice){
+                if(saved!=mainSave||saveWrites!=mainWrites)throw new Exception("practice ending changed main save");
+                game.Pick(1);
+                if(saved!=mainSave||saveWrites!=mainWrites||game.finished||game.scene!=Line.Starts[4])
+                    throw new Exception("practice retry changed main save");
+                continue;
+            }
+            endings|=expectedWrong!=0?1:expectedMissed!=0?2:4;
+            if(saved!=finalStopSave+"|1")throw new Exception("completed checkpoint "+mask);
+            string completed=saved;
+            int completedWrites=saveWrites;
+            game=new Shift(this);game.Pick(0);
+            game.Draw();
+            if(!game.finished||game.driving||game.cover||!game.panel||game.scene!=Line.Count-1||
+               game.wrong!=expectedWrong||game.missed!=expectedMissed||endingTitle!=expectedEnding||
+               saved!=completed||saveWrites!=completedWrites)
+                throw new Exception("completed resume "+mask);
+            if(mask==0){
+                game.Pick(0);game.Pick(1);game.Pick(0); // Cancel a new game from the finished save.
+                if(saved!=completed||saveWrites!=completedWrites)throw new Exception("cancel replaced completion");
+                game.Pick(0);
+                if(!game.finished)throw new Exception("completed menu resume");
+                saved=finalStopSave;
+                game=new Shift(this);game.Pick(0);
+                if(game.finished||game.cover||game.panel||game.scene!=Line.Count-1||saveWrites!=completedWrites)
+                    throw new Exception("legacy final stop is not completion");
+                saved=completed;
+                game=new Shift(this);game.Pick(1);game.Pick(1);
+                if(game.finished||game.scene!=0||saved!="0|0|0|0|0|0|0")
+                    throw new Exception("new game must clear completion");
+                saved=completed;
+                game=new Shift(this);game.Pick(0);
+            }
             if((game.wrong&255)!=(~mask&161)||(game.missed&255)!=(mask&94))throw new Exception("legacy flags");
             if(mask==161){Snap("ending");if((game.wrong|game.missed)!=0)throw new Exception("perfect route");}
             game.Pick(1);
-            if(game.scene!=26||game.finished||game.wrong!=(expectedWrong&1048575)||game.missed!=(expectedMissed&1048575))throw new Exception("retry");
+            if(game.scene!=26||game.finished||game.wrong!=(expectedWrong&1048575)||game.missed!=(expectedMissed&1048575)||saved.Split('|').Length!=7)throw new Exception("retry");
+            if(mask==255)saved=completed; // Start the final rehearsal from a finished main save.
         }
+        if(endings!=7)throw new Exception("all three endings must be covered");
         int count=0;for(int v=0;v<Line.Count;v++)count+=Line.File(v,0).Length;
-        return "PASS: 256 runs x "+Line.Count+" visits, "+count+" clues, 4 junction combinations, 4 puzzles, legacy save, resume, rehearsal, retry and persistent settings.";
+        return "PASS: 256 runs x "+Line.Count+" visits, "+count+" clues, 4 junction combinations, 4 puzzles, legacy save, resume, rehearsal, retry, persistent settings, 256 completed-save reloads and rehearsal ending isolation.";
+    }
+    void VerifyInvalidCompletion(){
+        int last=Line.Count-1;
+        string ready=string.Join("|",new[]{last,Line.File(last,0).Length,Story.Riders[Line.Stop(last,0)].Length,0,0,0,0});
+        foreach(string invalid in new[]{"0|0|0|0|0|0|0|1","35|0|0|0|0|0|0|1",
+            ready+"|2",ready+"|0",ready+"|1|1","not-a-save"}){
+            saved=invalid;
+            game=new Shift(this);
+            int writes=saveWrites;
+            game.Pick(0);game.Draw();
+            if(!game.cover||game.finished||!game.panel||endingTitle!="Kayıt okunamadı"||
+               saved!=invalid||saveWrites!=writes)throw new Exception("invalid completion");
+            game.Pick(0);
+            if(game.options[0]!="Kaldığın yerden")throw new Exception("invalid save cannot return to menu");
+        }
+        saved="";
     }
     void Reach(int id){
         int[] a={120,334,505,227,421,196,456,333},b={176,177,176,195,199,223,223,269};

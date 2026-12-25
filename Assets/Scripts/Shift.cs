@@ -86,14 +86,35 @@ public partial class Shift {
     void Reset(){x=300;y=289;dir=3;inside=driving=false;dist=steer=speed=0;crossed=radioPlayed=false;moving=false;timer=0;}
     void Load(){
         try{
-            string[] a=io.Read().Split('|');scene=int.Parse(a[0]);step=int.Parse(a[1]);choice=int.Parse(a[2]);taken=int.Parse(a[3]);wrong=int.Parse(a[4]);missed=int.Parse(a[5]);
-            routes=a.Length>6?int.Parse(a[6]):0;
-            if(scene<0||scene>=Line.Count||routes<0||routes>3||step<0||step>file.Length||
-               choice<0||choice>riders.Length||(!solved&&choice>0))throw new FormatException();
-            firstNight=0;rehearsal=false;cover=false;Reset();Notify("Sefer kaydı yüklendi");
+            string[] a=io.Read().Split('|');
+            // The original six-field save and the route-aware seven-field save remain readable.
+            if(a.Length<6||a.Length>8)throw new FormatException();
+            int nextScene=int.Parse(a[0]),nextStep=int.Parse(a[1]),nextChoice=int.Parse(a[2]);
+            int nextTaken=int.Parse(a[3]),nextWrong=int.Parse(a[4]),nextMissed=int.Parse(a[5]);
+            int nextRoutes=a.Length>6?int.Parse(a[6]):0;
+            bool completed=a.Length==8;
+            if(nextScene<0||nextScene>=Line.Count||nextRoutes<0||nextRoutes>3)throw new FormatException();
+            int clues=Line.File(nextScene,nextRoutes).Length;
+            int passengers=Story.Riders[Line.Stop(nextScene,nextRoutes)].Length;
+            if(nextStep<0||nextStep>clues||nextChoice<0||nextChoice>passengers||
+               (nextStep!=clues&&nextChoice>0))throw new FormatException();
+            if(completed&&(a[7]!="1"||nextScene!=Line.Count-1||nextStep!=clues||nextChoice!=passengers))
+                throw new FormatException();
+            // Only replace the in-memory state after all fields have been validated.
+            scene=nextScene;step=nextStep;choice=nextChoice;taken=nextTaken;
+            wrong=nextWrong;missed=nextMissed;routes=nextRoutes;
+            firstNight=0;rehearsal=false;cover=false;finished=false;Reset();
+            if(completed){End(false);return;}
+            Notify("Sefer kaydı yüklendi");
         }catch(Exception){Ask("Kayıt okunamadı","Yeni oyun başlatabilirsin.",new[]{"Geri dön"},i=>Menu(),Menu);}
     }
-    void Checkpoint(){if(!rehearsal)io.Save(string.Join("|",new[]{scene,step,choice,taken,wrong,missed,routes}));}
+    void Checkpoint(){
+        if(!rehearsal){
+            string data=string.Join("|",new[]{scene,step,choice,taken,wrong,missed,routes});
+            // Do not treat the last stop checkpoint, before the drive home, as a completed game.
+            io.Save(finished?data+"|1":data);
+        }
+    }
     void Beep(int n){if(sound)io.Sound(n);}
     void Notify(string s){message=s;timer=3.3f;}
     void Ask(string title,string text,string[] buttons,Action<int> action,Action back=null){
@@ -251,8 +272,9 @@ public partial class Shift {
         }
         return s==""?"Herkes evine ulaştı. Araç boş.":s;
     }
-    void End(){
+    void End(bool persist=true){
         finished=true;driving=false;
+        if(persist)Checkpoint();
         string title=wrong!=0?"Sefer Bitmedi":missed!=0?"Boş Koltuk":"Sabah Oldu";
         string status="";
         for(int n=firstNight;n<Line.Titles.Length;n++){
