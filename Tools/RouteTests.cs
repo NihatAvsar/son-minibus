@@ -17,7 +17,7 @@ public class RouteTests : IStage,ISettingsStage {
     public void Save(string data){saved=data;saveWrites++;}
     public void Snap(string name){game.Draw();}
     public void Run(){File.WriteAllText("Work/tests.txt",RunToSummary());}
-    public string RunToSummary(){VerifySettings();game=new Shift(this);return Verify();}
+    public string RunToSummary(){VerifySettings();VerifyTitleSettings();game=new Shift(this);return Verify();}
     void VerifySettings(){
         saved="11|5|1|0|0|0";
         string checkpoint=saved;
@@ -43,6 +43,36 @@ public class RouteTests : IStage,ISettingsStage {
             if(!game.sound||game.assist||game.still)throw new Exception("invalid settings");
         }
         settingsFlags=1;settingsWrites=0;saved="";
+    }
+    void VerifyTitleSettings(){
+        foreach(string checkpoint in new[]{"","11|5|1|0|0|0"}){
+            saved=checkpoint;settingsFlags=1;settingsWrites=0;
+            int writes=saveWrites;
+            game=new Shift(this);
+            if(game.options.Length!=(checkpoint==""?4:5)||game.options[game.options.Length-1]!="Ayarlar")
+                throw new Exception("title settings entry");
+            // Exercise the same pointer hitbox used by the Unity menu, including its fifth row.
+            game.Draw();game.Click(100,checkpoint==""?604:612,true);
+            game.Draw();
+            if(!game.cover||endingTitle!="Ayarlar    /    Hat 07"||game.options.Length!=4)
+                throw new Exception("title settings pointer entry");
+            game.Key("1");game.Key("2");game.Key("3");
+            if(settingsFlags!=6||settingsWrites!=3||game.sound||!game.assist||!game.still)
+                throw new Exception("title settings toggles");
+            game.Key("escape");
+            if(game.options[game.options.Length-1]!="Ayarlar"||saved!=checkpoint||saveWrites!=writes)
+                throw new Exception("title settings escape/save isolation");
+            game=new Shift(this);
+            if(game.sound||!game.assist||!game.still)throw new Exception("title settings reload");
+            game.Key(checkpoint==""?"4":"5");game.Pick(3);
+            if(!game.cover||game.options[0]!=(checkpoint==""?"Geceye başla":"Kaldığın yerden")||
+               saved!=checkpoint||saveWrites!=writes||settingsWrites!=3)
+                throw new Exception("title settings explicit back");
+            game.Pick(0);
+            if(game.cover||game.sound||!game.assist||!game.still)
+                throw new Exception("title settings active in play");
+        }
+        saved="";settingsFlags=1;settingsWrites=0;
     }
     string Verify(){
         Snap("menu");game.Key("return");game.Key("return");Snap("garage");
@@ -173,7 +203,7 @@ public class RouteTests : IStage,ISettingsStage {
         }
         if(endings!=7)throw new Exception("all three endings must be covered");
         int count=0;for(int v=0;v<Line.Count;v++)count+=Line.File(v,0).Length;
-        return "PASS: 256 runs x "+Line.Count+" visits, "+count+" clues, 4 junction combinations, 4 puzzles, legacy save, resume, rehearsal, retry, persistent settings, 256 completed-save reloads and rehearsal ending isolation.";
+        return "PASS: 256 runs x "+Line.Count+" visits, "+count+" clues, 4 junction combinations, 4 puzzles, legacy save, resume, rehearsal, retry, persistent settings, title-menu settings, 256 completed-save reloads and rehearsal ending isolation.";
     }
     void VerifyInvalidCompletion(){
         int last=Line.Count-1;

@@ -71,7 +71,7 @@ public partial class Shift {
         for(int i=0;i<10;i++)Box(xx-10+i,yy+3+i,21-i*2,1,gold);
     }
     bool TitleScreen {get{return cover&&heading=="";}}
-    int RowHeight {get{return TitleScreen?56:51;}}
+    int RowHeight {get{return TitleScreen?(options.Length>4?44:56):51;}}
     int Top {get{return TitleScreen?431:525-options.Length*RowHeight;}}
     public void Click(int mx,int my,bool press){
         if(!panel)return;

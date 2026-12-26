@@ -62,7 +62,7 @@ public partial class Shift {
     public void Menu(){
         cover=true;driving=false;inside=false;finished=false;rehearsal=false;puzzle=0;
         bool save=!String.IsNullOrEmpty(io.Read());
-        Ask("","",save?new[]{"Kaldığın yerden","Yeni oyun","Gece seç","Nasıl oynanır?"}:new[]{"Geceye başla","Gece seç","Nasıl oynanır?"},i=>{
+        Ask("","",save?new[]{"Kaldığın yerden","Yeni oyun","Gece seç","Nasıl oynanır?","Ayarlar"}:new[]{"Geceye başla","Gece seç","Nasıl oynanır?","Ayarlar"},i=>{
             if(save&&i==0){Load();return;}
             if(i==(save?1:0)){
                 if(save)Ask("Yeni oyun","Mevcut sefer kaydı değişecek.",new[]{"Vazgeç","Yeni oyun başlat"},k=>{if(k==1)Start();else Menu();},Menu);
@@ -70,8 +70,18 @@ public partial class Shift {
             }else if(i==(save?2:1)){
                 scene=step=choice=taken=routes=0;Reset();cover=false;
                 Ask("Gece seç","Seçtiğin geceden devam edersin. Bu oturum ana kaydını değiştirmez. Esc ile geri dön.",Line.Titles,j=>Begin(j,true),Menu);
-            }else Help(Menu);
+            }else if(i==(save?3:2))Help(Menu);
+            else TitleSettings();
         });
+    }
+    void TitleSettings(){
+        Ask("Ayarlar    /    Hat 07","Tercihlerini sefere başlamadan değiştirebilirsin. Hikâye kaydın etkilenmez.",new[]{
+            "Ses   "+(sound?"Açık":"Kapalı"),"Otomatik yanaşma   "+(assist?"Açık":"Kapalı"),
+            "Yağmur hareketi   "+(still?"Kapalı":"Açık"),"Ana menü"},i=>{
+            if(i==3){Menu();return;}
+            if(i==0)sound=!sound;if(i==1)assist=!assist;if(i==2)still=!still;
+            PersistSettings();TitleSettings();
+        },Menu);
     }
     void Help(Action back){
         Ask("Hat 07   /   Şoför el kitabı","WASD veya oklarla yürü. Sarı işaretin yanına gel ve E’ye bas. Minibüsün önünde F ile içeri gir veya dışarı çık. İçeride koridor boyunca yürü.\n\nYolcuların işlemleri bitince minibüsün yanında E ile yola çık. W gaz, S veya boşluk fren. Durak çizgisinde yavaşla. N defter, R radyo, Esc ayarlar. Seçimler için oklar ve Enter ya da fare.",new[]{"Geri dön"},i=>back(),back);
